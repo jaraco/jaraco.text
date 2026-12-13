@@ -554,6 +554,11 @@ class Stripper:
     >>> res.prefix = ''
     >>> list(res.lines)
     ['abcd\n', '1234\n']
+
+    Lines that do not start with the prefix are preserved unchanged.
+
+    >>> list(Stripper('abc', ['abcdef\n', 'xyz\n', '123abc456\n']).lines)
+    ['def\n', 'xyz\n', '123abc456\n']
     """
 
     def __init__(self, prefix: str | None, lines: Iterable[str]) -> None:
@@ -569,8 +574,7 @@ class Stripper:
     def __call__(self, line: str) -> str:
         if not self.prefix:
             return line
-        _null, _prefix, rest = line.partition(self.prefix)
-        return rest
+        return line.removeprefix(self.prefix)
 
     @overload
     @staticmethod
@@ -583,9 +587,10 @@ class Stripper:
         """
         Return the common prefix of two lines.
         """
-        index = min(len(s1), len(s2))
-        while s1[:index] != s2[:index]:
-            index -= 1
+        limit = min(len(s1), len(s2))
+        index = 0
+        while index < limit and s1[index] == s2[index]:
+            index += 1
         return s1[:index]
 
 
