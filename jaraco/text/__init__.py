@@ -207,8 +207,10 @@ class FoldedCase(str):
 
     @split.register
     def _(self, splitter: str, maxsplit: SupportsIndex = 0) -> list[str]:
+        if not splitter:
+            raise ValueError("empty separator")
         pattern = re.compile(re.escape(splitter), re.IGNORECASE)
-        return pattern.split(self, int(maxsplit))
+        return pattern.split(self, max(0, int(maxsplit)))
 
 
 @ExceptionTrap(UnicodeDecodeError).passes  # type: ignore[no-untyped-call, untyped-decorator, unused-ignore, misc, arg-type] # jaraco/jaraco.context#15
